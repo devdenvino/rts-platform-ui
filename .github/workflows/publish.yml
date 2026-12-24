@@ -33,4 +33,4 @@ jobs:
         env:
           SCAN_DENY: ${{ vars.SCAN_DENY }}
         run: node scripts/scan.mjs
-      - run: pnpm publish --access public --provenance --no-git-checks
+      - run: pnpm publish --access public --no-git-checks

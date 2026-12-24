@@ -1,6 +1,6 @@
 {
   "name": "@devdenvino/rts-platform-ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The app shell, search and theme controls shared by the host and its apps.",
   "type": "module",
   "sideEffects": [
