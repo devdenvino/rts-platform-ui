@@ -1,0 +1,9 @@
+/* Tailwind must see the class names used inside the package. */
+@source "./dist";
+
+/* The theme toggle animates the switch itself: no default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
