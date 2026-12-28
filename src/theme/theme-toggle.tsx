@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button'
 import { MoonIcon, SunIcon } from 'lucide-react'
 import type { MouseEvent } from 'react'
 import { flushSync } from 'react-dom'
+import { revealFrom } from '../motion/calm'
 import { useTheme } from './theme-provider'
 
 /**
@@ -14,20 +15,7 @@ export function ThemeToggle() {
 
   function toggle(e: MouseEvent<HTMLButtonElement>) {
     const next = dark ? 'light' : 'dark'
-    if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setTheme(next)
-      return
-    }
-    const { left, top, width, height } = e.currentTarget.getBoundingClientRect()
-    const x = left + width / 2
-    const y = top + height / 2
-    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
-    void document.startViewTransition(() => flushSync(() => setTheme(next))).ready.then(() => {
-      document.documentElement.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
-        { duration: 400, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' },
-      )
-    })
+    revealFrom(e.currentTarget, () => flushSync(() => setTheme(next)))
   }
 
   return (

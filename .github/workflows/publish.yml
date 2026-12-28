@@ -27,6 +27,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Tag matches package.json
         run: test "v$(node -p "require('./package.json').version")" = "${GITHUB_REF_NAME}"
+      - run: node scripts/themes.mjs --check
       - run: pnpm typecheck
       - run: pnpm build
       - name: Scan for secrets and internal names

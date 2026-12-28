@@ -1,0 +1,41 @@
+/* Written by scripts/themes.mjs. */
+html[data-color-scheme='hoop'],
+html [data-art='hoop'] {
+  --art: url('./art/hoop.webp');
+  --art-small: url('./art/hoop-small.webp');
+}
+html[data-color-scheme='dune'],
+html [data-art='dune'] {
+  --art: url('./art/dune.webp');
+  --art-small: url('./art/dune-small.webp');
+}
+html[data-color-scheme='agate'],
+html [data-art='agate'] {
+  --art: url('./art/agate.webp');
+  --art-small: url('./art/agate-small.webp');
+}
+html[data-color-scheme='canyon'],
+html [data-art='canyon'] {
+  --art: url('./art/canyon.webp');
+  --art-small: url('./art/canyon-small.webp');
+}
+html[data-color-scheme='silk'],
+html [data-art='silk'] {
+  --art: url('./art/silk.webp');
+  --art-small: url('./art/silk-small.webp');
+}
+html[data-color-scheme='fan'],
+html [data-art='fan'] {
+  --art: url('./art/fan.webp');
+  --art-small: url('./art/fan-small.webp');
+}
+html[data-color-scheme='reed'],
+html [data-art='reed'] {
+  --art: url('./art/reed.webp');
+  --art-small: url('./art/reed-small.webp');
+}
+html[data-color-scheme='pebble'],
+html [data-art='pebble'] {
+  --art: url('./art/pebble.webp');
+  --art-small: url('./art/pebble-small.webp');
+}

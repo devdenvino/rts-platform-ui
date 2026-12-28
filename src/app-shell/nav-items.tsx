@@ -14,15 +14,35 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Link, useRouterState } from '@tanstack/react-router'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 
+const bare = (href = '') => href.split(/[?#]/)[0]
+
+/** An app's first page has an address that ends in `/`: it is only itself, not every page below it. */
+function isCurrent(path: string, href?: string) {
+  const at = bare(href)
+  if (!at) return false
+  if (at.endsWith('/')) return path.replace(/\/$/, '') === at.replace(/\/$/, '')
+  return path === at || path.startsWith(at + '/')
+}
+
+/** The one entry of a section that is open. Two can have the same page, one of them with a filter in its address. */
+function currentLink<T extends { href?: string }>(links: T[], path: string, search: string): T | undefined {
+  const now = new URLSearchParams(search)
+  const filter = (l: T) => [...new URLSearchParams(l.href?.split('#')[0].split('?')[1] ?? '')]
+  const depth = Math.max(0, ...links.filter((l) => isCurrent(path, l.href)).map((l) => bare(l.href).length))
+  const open = links.filter((l) => isCurrent(path, l.href) && bare(l.href).length === depth)
+  return open.find((l) => filter(l).length > 0 && filter(l).every(([k, v]) => now.get(k) === v)) ?? open.find((l) => filter(l).length === 0) ?? open[0]
+}
+
 function Item({ item }: { item: NavMenu }) {
   const path = useRouterState({ select: (s) => s.location.pathname })
   const { state, isMobile } = useSidebar()
+  const search = useRouterState({ select: (s) => s.location.searchStr })
   const links = item.pageLinks ?? []
 
   if (links.length === 0) {
     return (
       <SidebarMenuItem>
-        <SidebarMenuButton asChild tooltip={item.title} isActive={path === item.href || path.startsWith(item.href + '/')}>
+        <SidebarMenuButton asChild tooltip={item.title} isActive={isCurrent(path, item.href)}>
           <Link to={item.href}>
             {item.icon && <item.icon className="size-4" />}
             <span>{item.title}</span>
@@ -32,7 +52,8 @@ function Item({ item }: { item: NavMenu }) {
     )
   }
 
-  const inSection = links.some((l) => path === l.href || path.startsWith(l.href + '/'))
+  const open = currentLink(links, path, search)
+  const inSection = open !== undefined
 
   // Icon-only rail: show the sub-pages in a popout instead of an (invisible) inline collapsible.
   if (state === 'collapsed' && !isMobile) {
@@ -75,7 +96,7 @@ function Item({ item }: { item: NavMenu }) {
           <SidebarMenuSub>
             {links.map((l) => (
               <SidebarMenuSubItem key={l.href}>
-                <SidebarMenuSubButton asChild isActive={path === l.href}>
+                <SidebarMenuSubButton asChild isActive={l === open}>
                   <Link to={l.href}>
                     {l.icon && <l.icon className="size-4" />}
                     <span>{l.title}</span>
@@ -93,7 +114,7 @@ function Item({ item }: { item: NavMenu }) {
 /** The Classic view's horizontal menu. Sections open their pages downwards. */
 export function TopNavItems({ items }: { items: NavMenu[] }) {
   const path = useRouterState({ select: (s) => s.location.pathname })
-  const isAt = (href = '') => !!href && (path === href || path.startsWith(href + '/'))
+  const isAt = (href?: string) => isCurrent(path, href)
   const cls = (active: boolean) =>
     `flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground ${active ? 'bg-accent font-medium text-accent-foreground' : ''}`
 

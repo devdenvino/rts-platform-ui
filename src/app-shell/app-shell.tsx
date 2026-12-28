@@ -21,6 +21,9 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 import { PanelLeft, PanelTop, Search } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { PointerEffects } from '../motion/pointer-effects'
+import { useTheme } from '../theme/theme-provider'
+import { usePageChange } from '../motion/page-change'
 import { AppSwitcher, type ShellApp } from './app-switcher'
 import { NavItems, TopNavItems } from './nav-items'
 import { useSearchHandler } from './record-search'
@@ -43,6 +46,8 @@ export interface AppShellProps {
   userMenuItems?: ReactNode
   /** Shown in the sidebar header when there is no app switcher, e.g. the app's name. */
   brand?: ReactNode
+  /** The first part of an address is an app: going to another one is always shown as a page change. */
+  host?: boolean
   children: ReactNode
 }
 
@@ -61,7 +66,8 @@ export function AppShell(props: AppShellProps) {
   )
 }
 
-function Shell({ apps, seeAllHref = '/', header, userMenuItems, brand, children }: AppShellProps) {
+function Shell({ apps, seeAllHref = '/', header, userMenuItems, brand, host, children }: AppShellProps) {
+  usePageChange(useTheme().pageTransition, host)
   const { user } = useAuth()
   const { navItems, endNavItems } = useNav()
   const access = resourceAccess(user?.access_token)
@@ -103,11 +109,15 @@ function Shell({ apps, seeAllHref = '/', header, userMenuItems, brand, children 
   const searchBox = (
     <Button
       variant="outline"
-      className={cn('relative w-full cursor-pointer justify-start text-sm text-muted-foreground sm:pr-12', classic && 'md:w-40 lg:w-64')}
+      className={cn(
+        'relative w-full cursor-pointer justify-start text-sm sm:pr-12',
+        // In the sidebar it has the sidebar's colours, which can be dark on a light page.
+        classic ? 'text-muted-foreground md:w-40 lg:w-64' : 'border-sidebar-border bg-transparent text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground dark:bg-transparent',
+      )}
       onClick={() => setSearchOpen(true)}
     >
       <span>Search...</span>
-      <kbd className="pointer-events-none absolute top-1/2 right-1.5 hidden h-5 -translate-y-1/2 items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] leading-none font-medium opacity-100 select-none sm:flex">
+      <kbd className="pointer-events-none absolute top-1/2 right-1.5 hidden h-5 -translate-y-1/2 items-center gap-1 rounded border border-current/25 px-1.5 font-mono text-[10px] leading-none font-medium opacity-100 select-none sm:flex">
         <span className="text-xs">Ctrl + K</span>
       </kbd>
     </Button>
@@ -153,9 +163,10 @@ function Shell({ apps, seeAllHref = '/', header, userMenuItems, brand, children 
         <SidebarRail />
       </Sidebar>
       )}
-      <SidebarInset className="h-screen overflow-y-hidden">
+      <SidebarInset className="rts-stage h-screen overflow-y-hidden">
         {classic ? (
-          <header className="shrink-0 border-b">
+          <header className="relative shrink-0 border-b">
+            <div aria-hidden className="rts-rail" />
             <div className="flex h-14 items-center gap-2 px-4">
               {/* The top bar shows the app's name only, not its subtitle. */}
               <div className="max-w-56 shrink-0 [&_.truncate.text-xs]:hidden">{switcher}</div>
@@ -170,8 +181,9 @@ function Shell({ apps, seeAllHref = '/', header, userMenuItems, brand, children 
             </div>
           </header>
         ) : (
-          <header className="flex h-16 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
-            <div className="flex items-center gap-2 px-4">
+          <header className="relative flex h-16 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
+            <div aria-hidden className="rts-rail" />
+            <div className="flex items-center gap-2 px-4 min-w-0 flex-1">
               <SidebarTrigger className="-ml-1" />
               <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
               {header}
@@ -180,10 +192,11 @@ function Shell({ apps, seeAllHref = '/', header, userMenuItems, brand, children 
         )}
         {/* Classic: the breadcrumb sits below the menu bar, lined up with the page content. */}
         {classic && header ? <div className="shrink-0 px-6 pt-4">{header}</div> : null}
-        <div className="h-0 flex-1 overflow-y-auto">
+        <div className="rts-scroll h-0 flex-1 overflow-y-auto">
           <div className="flex w-full flex-col gap-4">{children}</div>
         </div>
       </SidebarInset>
+      <PointerEffects />
     </>
   )
 }

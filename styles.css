@@ -1,9 +1,464 @@
+@import './themes.css';
 /* Tailwind must see the class names used inside the package. */
 @source "./dist";
+
+/*
+ * The third colour. A theme of three colours sets these; in a theme of one colour they are that colour.
+ *   spark        as it is, for surfaces
+ *   spark-ink    dark or light enough to be read, for words and icons on the page
+ *   support      the second colour, seen on the page in light and in dark, for drawings
+ *   deep         the darkest of the theme, in light and in dark, for stages and drawings
+ */
+:root {
+  --spark: var(--primary);
+  --spark-foreground: var(--primary-foreground);
+  --spark-ink: var(--primary);
+  --spark-hover: color-mix(in oklab, var(--primary) 85%, var(--background));
+  --support: var(--deep);
+  --deep: oklch(0.205 0 0);
+  --deep-foreground: oklch(0.985 0 0);
+}
+.dark {
+  --support: oklch(0.86 0 0);
+}
+@theme inline {
+  --color-support: var(--support);
+  --color-spark: var(--spark);
+  --color-spark-foreground: var(--spark-foreground);
+  --color-spark-ink: var(--spark-ink);
+  --color-deep: var(--deep);
+  --color-deep-foreground: var(--deep-foreground);
+}
+
+::selection {
+  background: var(--spark);
+  color: var(--spark-foreground);
+}
+:root {
+  accent-color: var(--primary);
+  caret-color: var(--spark-ink);
+}
 
 /* The theme toggle animates the switch itself: no default cross-fade. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* ── From one page to the next ── */
+:root:active-view-transition-type(rts-page) {
+  view-transition-name: none;
+}
+:root:active-view-transition-type(rts-page) .rts-scroll {
+  view-transition-name: rts-page;
+  background: var(--background);
+}
+/* The page can be used at once: nothing waits for the end. */
+:root:active-view-transition-type(rts-page)::view-transition {
+  pointer-events: none;
+}
+::view-transition-image-pair(rts-page) {
+  overflow: clip;
+}
+::view-transition-group(rts-page) {
+  animation: none;
+}
+::view-transition-old(rts-page),
+::view-transition-new(rts-page) {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  mix-blend-mode: normal;
+}
+@property --open {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+@keyframes rts-gone {
+  to { opacity: 0; }
+}
+@keyframes rts-rise {
+  from { opacity: 0; translate: 0 0.75rem; }
+}
+@keyframes rts-slide-in {
+  from { translate: calc(100% * var(--way, 1)) 0; }
+}
+@keyframes rts-slide-out {
+  to { translate: calc(-28% * var(--way, 1)) 0; filter: brightness(0.72); }
+}
+@keyframes rts-near {
+  from { opacity: 0; scale: calc(1 + 0.07 * var(--way, 1)); }
+}
+@keyframes rts-far {
+  to { opacity: 0; scale: calc(1 - 0.07 * var(--way, 1)); }
+}
+@keyframes rts-sweep {
+  from { mask-position: 100% 0; }
+  to { mask-position: 0% 0; }
+}
+@keyframes rts-spotlight {
+  from { --open: -14%; }
+  to { --open: 130%; }
+}
+:root:active-view-transition-type(rts-back) {
+  --way: -1;
+}
+:root:active-view-transition-type(rts-fade)::view-transition-old(rts-page),
+.rts-demo[data-kind='fade'] > :first-child {
+  animation: rts-gone 0.16s ease-out both;
+}
+:root:active-view-transition-type(rts-fade)::view-transition-new(rts-page),
+.rts-demo[data-kind='fade'] > :last-child {
+  animation: rts-rise 0.36s 0.07s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+:root:active-view-transition-type(rts-slide)::view-transition-old(rts-page),
+.rts-demo[data-kind='slide'] > :first-child {
+  animation: rts-slide-out 0.48s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+:root:active-view-transition-type(rts-slide)::view-transition-new(rts-page),
+.rts-demo[data-kind='slide'] > :last-child {
+  animation: rts-slide-in 0.48s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+:root:active-view-transition-type(rts-depth)::view-transition-old(rts-page),
+.rts-demo[data-kind='depth'] > :first-child {
+  animation: rts-far 0.26s cubic-bezier(0.4, 0, 1, 1) both;
+}
+:root:active-view-transition-type(rts-depth)::view-transition-new(rts-page),
+.rts-demo[data-kind='depth'] > :last-child {
+  animation: rts-near 0.44s 0.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* The page that goes stays where it is, and the new one appears over it with a soft edge. */
+:root:active-view-transition-type(rts-sweep, rts-spotlight)::view-transition-old(rts-page) {
+  animation: none;
+}
+:root:active-view-transition-type(rts-sweep)::view-transition-new(rts-page),
+.rts-demo[data-kind='sweep'] > :last-child {
+  mask: linear-gradient(105deg, #000 36%, transparent 62%) 0 0 / 300% 100% no-repeat;
+  animation: rts-sweep 0.62s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+:root:active-view-transition-type(rts-spotlight)::view-transition-new(rts-page),
+.rts-demo[data-kind='spotlight'] > :last-child {
+  mask: radial-gradient(circle farthest-corner at var(--from-x, 50%) var(--from-y, 50%), #000 var(--open), transparent calc(var(--open) + 14%));
+  animation: rts-spotlight 0.6s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+/* The same, small, to choose from. */
+.rts-demo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+.rts-demo > span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8%;
+  padding: 10%;
+}
+.rts-demo > span > i {
+  display: block;
+  min-height: 8%;
+  border-radius: 2px;
+}
+.rts-demo > * {
+  animation-delay: 0.25s;
+}
+
+/* ── The picture of a theme ── */
+.rts-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent) center / cover no-repeat;
+}
+/* It comes out of the surface it is on, so that words beside it stay on one colour. */
+.rts-art-blend {
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+@container (min-width: 42rem) {
+  .rts-art-blend {
+    mask-image: linear-gradient(to right, transparent 12%, rgb(0 0 0 / 0.03) 22%, rgb(0 0 0 / 0.13) 32%, rgb(0 0 0 / 0.36) 42%, rgb(0 0 0 / 0.68) 52%, rgb(0 0 0 / 0.92) 62%, #000 72%);
+  }
+}
+/* A little of it in the menu, in the room between the pages and the person. */
+[data-slot='sidebar-inner'] {
+  position: relative;
+  isolation: isolate;
+}
+[data-slot='sidebar-inner']::before {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: min(26rem, 55%);
+  background: var(--art-small, none) 70% 50% / cover;
+  mask-image: linear-gradient(to bottom, transparent, #000 55%, transparent);
+  opacity: 0.26;
+  content: '';
+  pointer-events: none;
+}
+
+/* ── How far down the page one is ── */
+.rts-stage {
+  timeline-scope: --rts-page;
+}
+.rts-scroll {
+  scroll-timeline: --rts-page block;
+}
+.rts-rail {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--spark-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+[dir='rtl'] .rts-rail {
+  transform-origin: right;
+}
+@supports (animation-timeline: scroll()) {
+  .rts-rail {
+    animation: rts-along linear both;
+    animation-timeline: --rts-page;
+  }
+}
+@keyframes rts-along {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ── The ring at the pointer, and beside it what a click does. What is pointed at stays in sight. ── */
+.rts-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.rts-cursor > i {
+  position: absolute;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: -1.125rem;
+  border: 1.5px solid var(--foreground);
+  border-radius: 999px;
+  /* Seen on a picture and on any colour: a light line beside a dark one. */
+  box-shadow:
+    0 0 0 1px var(--background),
+    inset 0 0 0 1px var(--background);
+}
+.rts-cursor > span {
+  position: absolute;
+  top: 1.125rem;
+  left: 1.125rem;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 999px;
+  background: var(--spark);
+  color: var(--spark-foreground);
+  box-shadow: 0 0 0 1px var(--background);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1rem;
+  white-space: nowrap;
+}
+.rts-cursor[data-left] > span {
+  right: 1.125rem;
+  left: auto;
+}
+.rts-cursor > * {
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.16s,
+    scale 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rts-cursor[data-on] > * {
+  opacity: 1;
+  scale: 1;
+}
+.rts-cursor[data-on][data-press] > i {
+  scale: 0.8;
+}
+@media (forced-colors: active) {
+  .rts-demo > :first-child {
+    animation: none !important;
+  }
+  .rts-demo > :last-child {
+    animation: none !important;
+  }
+  .rts-cursor {
+    display: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-pointer-effects] [data-magnetic] {
+    translate: var(--pull-x, 0) var(--pull-y, 0);
+    transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  [data-pointer-effects] [data-tilt-surface] {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* ── As the page scrolls. At rest, and in a browser without this, everything is in its place. ── */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Its children come to rest as they come in, never see-through. */
+    [data-reveal] > * {
+      animation: rts-settle cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    /* Moves slower than the page. --depth: how far. */
+    [data-parallax] {
+      animation: rts-drift linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0 40rem;
+    }
+  }
+  /* Children that come one after another when a page opens. */
+  [data-enter] > * {
+    animation: rts-enter 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(min(sibling-index(), 8) * 35ms);
+  }
+}
+@keyframes rts-settle {
+  from {
+    translate: 0 36px;
+  }
+}
+@keyframes rts-drift {
+  to {
+    translate: 0 var(--depth, 5rem);
+  }
+}
+@keyframes rts-enter {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+
+/*
+ * What to press has the third colour, in every theme. Words and lines in the primary colour stay readable on the page,
+ * so only these take it. Classes of an app that say another colour still win, except under the pointer.
+ */
+:is([data-slot='button'], [data-slot='badge'])[data-variant='default'] {
+  --primary: var(--spark);
+  --primary-foreground: var(--spark-foreground);
+}
+[data-slot='button'][data-variant='default']:not(:disabled, [class*='bg-destructive']):hover {
+  background-color: var(--spark-hover);
+}
+/* A bright colour on a light page needs an edge. */
+html.light [data-slot='button'][data-variant='default']:not(:focus-visible) {
+  border-color: color-mix(in oklab, var(--spark-ink) 40%, var(--spark));
+}
+
+/* ── Feedback ── */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='button']:not(:disabled, [aria-haspopup]):active {
+    scale: 0.96;
+  }
+}
+[data-slot='sidebar-menu-button'] svg,
+[data-slot='sidebar-menu-sub-button'] svg {
+  transition: color 0.16s;
+}
+[data-slot='sidebar-menu-button'][data-active]:not([data-active='false']) > svg,
+[data-slot='sidebar-menu-sub-button'][data-active]:not([data-active='false']) > svg {
+  color: var(--sidebar-ring);
+}
+
+/* One icon turns into the other. */
+.rts-swap {
+  display: inline-grid;
+}
+.rts-swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.18s,
+    scale 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rts-swap > :last-child,
+.rts-swap[data-done] > :first-child {
+  opacity: 0;
+  scale: 0.4;
+}
+.rts-swap[data-done] > :last-child {
+  opacity: 1;
+  scale: 1;
+  color: var(--spark-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rts-cursor > *,
+  .rts-swap > * {
+    transition: none;
+  }
+}
+
+/* ── Waiting ── */
+.rts-loader {
+  display: grid;
+  justify-items: center;
+  gap: 0.875rem;
+  animation: rts-appear 0.3s 0.18s backwards;
+}
+.rts-loader > span {
+  display: flex;
+  width: 8rem;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.rts-loader i {
+  flex: 1 1 0;
+}
+.rts-loader i:nth-child(1) {
+  background: var(--input);
+}
+.rts-loader i:nth-child(2) {
+  background: var(--foreground);
+}
+.rts-loader i:nth-child(3) {
+  background: var(--spark);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rts-loader i {
+    animation: rts-share 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  .rts-loader i:nth-child(2) {
+    animation-delay: -1.2s;
+  }
+  .rts-loader i:nth-child(3) {
+    animation-delay: -0.6s;
+  }
+}
+@keyframes rts-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rts-share {
+  0%,
+  100% {
+    flex-grow: 6;
+  }
+  33% {
+    flex-grow: 3;
+  }
+  66% {
+    flex-grow: 1;
+  }
 }
