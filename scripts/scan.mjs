@@ -5,7 +5,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 
-const ROOTS = ['src', 'scripts', 'README.md', 'package.json', 'styles.css', 'themes.css', 'dist']
+const ROOTS = ['src', 'scripts', 'README.md', 'package.json', 'styles.css', 'themes.css', 'app.css', 'colors.css', 'dist']
 const SECRET = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   /\bgh[pousr]_[A-Za-z0-9]{30,}\b/,

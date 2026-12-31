@@ -20,7 +20,7 @@ export interface ShellApp {
   logo: ComponentType<{ className?: string }>
 }
 
-/** Longest href prefix wins, so /billing/x selects Billing and /home selects Hub. */
+/** Longest href prefix wins, so /reports/x selects the app at /reports, not the one at /. */
 function activeFor(apps: ShellApp[], pathname: string): ShellApp | undefined {
   return apps
     .filter((a) => a.href && (pathname === a.href || pathname.startsWith(a.href + '/')))
