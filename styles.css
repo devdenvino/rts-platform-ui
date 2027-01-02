@@ -379,6 +379,10 @@ html.light [data-slot='button'][data-variant='default']:not(:focus-visible) {
 [data-slot='sidebar-menu-sub-button'][data-active]:not([data-active='false']) > svg {
   color: var(--sidebar-ring);
 }
+/* On a dark page the lines of an icon are too thin for that colour: it would be duller than the icons around it. */
+html.dark :is([data-slot='sidebar-menu-button'], [data-slot='sidebar-menu-sub-button'])[data-active]:not([data-active='false']) > svg {
+  color: color-mix(in oklab, var(--sidebar-ring) 65%, var(--sidebar-accent-foreground));
+}
 
 /* One icon turns into the other. */
 .rts-swap {
